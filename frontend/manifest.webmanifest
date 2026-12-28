@@ -11,8 +11,8 @@
   "orientation": "any",
   "categories": ["education", "productivity"],
   "prefer_related_applications": false,
-  "background_color": "#f6f5ef",
-  "theme_color": "#1c7c54",
+  "background_color": "#f5f4fa",
+  "theme_color": "#6148bc",
   "icons": [
     {
       "src": "/assets/icons/smart-study-192.png",

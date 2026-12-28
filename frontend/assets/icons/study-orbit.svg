@@ -4,7 +4,7 @@
       <stop stop-color="#C9B8FF"/><stop offset=".52" stop-color="#9074F4"/><stop offset="1" stop-color="#6446D2"/>
     </linearGradient>
     <linearGradient id="mint" x1="100" y1="150" x2="330" y2="260" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#C9F4CE"/><stop offset=".55" stop-color="#79D9B4"/><stop offset="1" stop-color="#34A98D"/>
+      <stop stop-color="#E9D7FF"/><stop offset=".55" stop-color="#B18BF1"/><stop offset="1" stop-color="#7954CB"/>
     </linearGradient>
     <linearGradient id="pages" x1="120" y1="160" x2="330" y2="260" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFF5DE"/><stop offset="1" stop-color="#C5BCE5"/>
@@ -29,12 +29,12 @@
   </g>
   <ellipse cx="225" cy="278" rx="125" ry="20" fill="#21164F" opacity=".48" filter="url(#shadow)"/>
   <!-- Lower book -->
-  <path d="M101 214l120-57 120 53-122 64-118-52z" fill="#258D78"/>
+  <path d="M101 214l120-57 120 53-122 64-118-52z" fill="#7752BD"/>
   <path d="M109 208l110 48 115-55v16l-115 57-110-48z" fill="url(#pages)"/>
   <path d="M109 215l110 48 115-56M110 221l109 48 114-57" stroke="#A7A0C4" stroke-width="1.3" opacity=".7"/>
   <path d="M99 208l120 53 123-60v9l-123 64-120-54z" fill="url(#mint)"/>
   <path d="M99 208l120-58 123 51-123 60z" fill="url(#mint)"/>
-  <path d="M99 208v12l120 54v-13z" fill="#39A58B"/>
+  <path d="M99 208v12l120 54v-13z" fill="#916BD6"/>
   <!-- Upper book -->
   <path d="M113 151l112-55 111 49-112 60z" fill="url(#cover)"/>
   <path d="M121 157l103 45 105-52v16l-105 55-103-46z" fill="url(#pages)"/>

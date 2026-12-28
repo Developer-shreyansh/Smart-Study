@@ -2,7 +2,7 @@
 const focusStyles = document.createElement("link"); focusStyles.rel = "stylesheet"; focusStyles.href = "/assets/css/focus.css"; document.head.append(focusStyles);
 const aestheticStyles = document.createElement("link"); aestheticStyles.rel = "stylesheet"; aestheticStyles.href = "/assets/css/aesthetic.css"; document.head.append(aestheticStyles);
 const polishStyles = document.createElement("link"); polishStyles.rel = "stylesheet"; polishStyles.href = "/assets/css/polish.css?v=4"; document.head.append(polishStyles);
-const studioStyles = document.createElement("link"); studioStyles.rel = "stylesheet"; studioStyles.href = "/assets/css/studio.css?v=1"; document.head.append(studioStyles);
+const studioStyles = document.createElement("link"); studioStyles.rel = "stylesheet"; studioStyles.href = "/assets/css/studio.css?v=2"; document.head.append(studioStyles);
 
 // Replace the text glyphs with consistent, scalable navigation icons.
 document.querySelectorAll(".nav[data-page]").forEach(button => {
