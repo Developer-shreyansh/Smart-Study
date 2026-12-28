@@ -132,13 +132,32 @@
       <section id="dashboard" class="page active">
         <div class="hero">
           <div>
-            <p>FOCUS. LEARN. GROW.</p>
-            <h2>Build momentum,<br><em>one study session at a time.</em></h2>
+            <p>✦ &nbsp; YOUR STUDY SPACE</p>
+            <h2>Make room for<br><em>brilliant learning.</em></h2>
+            <div class="hero-actions">
             <button class="primary jump" data-target="library">Add a document →</button>
+            <button class="hero-secondary jump" data-target="tutor">Ask AI Tutor</button>
+            </div>
           </div>
           <div class="hero-art" aria-hidden="true"><img src="/assets/icons/study-orbit.svg" alt=""></div>
         </div>
         <div id="stats" class="stats"></div>
+        <div class="dashboard-heading"><div><p class="kicker">EXPLORE</p><h2>Study tools</h2></div></div>
+        <div class="quick-tools">
+          <button class="quick-tool jump" data-target="tutor">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/ui.svg#tutor"/></svg></span>
+            <span><b>AI Tutor</b><small>Explore a question</small></span><span class="tool-arrow">↗</span>
+          </button>
+          <button class="quick-tool jump" data-target="quiz">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/ui.svg#quiz"/></svg></span>
+            <span><b>Quiz Center</b><small>Practice what you know</small></span><span class="tool-arrow">↗</span>
+          </button>
+          <button class="quick-tool jump" data-target="planner">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/ui.svg#planner"/></svg></span>
+            <span><b>Study Planner</b><small>Organize your time</small></span><span class="tool-arrow">↗</span>
+          </button>
+        </div>
+        <div class="dashboard-heading"><div><p class="kicker">YOUR WORKSPACE</p><h2>Recent activity</h2></div></div>
         <div class="grid two">
           <article><h3>Recent documents</h3><div id="recent-docs" class="list empty">Your library is waiting for its first document.</div></article>
           <article><h3>Next up</h3><div id="next-tasks" class="list empty">No upcoming tasks. Add one in Study Planner.</div></article>
@@ -187,6 +206,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/auth.js?v=3"></script>
   <script src="/assets/js/app.js?v=3"></script>
-  <script src="/assets/js/focus.js?v=6"></script>
+  <script src="/assets/js/focus.js?v=7"></script>
 </body>
 </html>

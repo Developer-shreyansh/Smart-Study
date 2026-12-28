@@ -1,10 +1,11 @@
-const CACHE_NAME = "smart-study-shell-v7";
+const CACHE_NAME = "smart-study-shell-v8";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
   "/assets/css/style.css",
   "/assets/css/auth.css",
   "/assets/css/chat-contrast.css",
+  "/assets/css/atelier.css",
   "/assets/css/focus.css",
   "/assets/css/aesthetic.css",
   "/assets/css/polish.css",

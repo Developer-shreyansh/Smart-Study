@@ -10,7 +10,7 @@
       <stop stop-color="#FFF5DE"/><stop offset="1" stop-color="#C5BCE5"/>
     </linearGradient>
     <linearGradient id="star" x1="270" y1="33" x2="300" y2="91" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFF5C7"/><stop offset="1" stop-color="#F1B771"/>
+      <stop stop-color="#F7E7FF"/><stop offset="1" stop-color="#C395FF"/>
     </linearGradient>
     <radialGradient id="glow"><stop stop-color="#A795FF" stop-opacity=".42"/><stop offset="1" stop-color="#A795FF" stop-opacity="0"/></radialGradient>
     <filter id="shadow" x="-40%" y="-60%" width="180%" height="230%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -43,8 +43,8 @@
   <path d="M111 149l112-56 115 49-114 57z" fill="url(#cover)"/>
   <path d="M135 148l88-44 90 39-89 45z" stroke="#E5D9FF" stroke-opacity=".5" stroke-width="1.5"/>
   <path d="M185 149l31-15 29 12-31 16z" fill="#E2D7FF" fill-opacity=".55"/>
-  <path d="M234 196v31l9-8 8 1v-33z" fill="#F5BC78"/>
+  <path d="M234 196v31l9-8 8 1v-33z" fill="#C99AFF"/>
   <!-- Floating sparkle -->
   <path d="M281 35c3 19 11 27 30 31-19 4-27 12-30 31-4-19-12-27-31-31 19-4 27-12 31-31z" fill="url(#star)"/>
-  <path d="M281 35v62c-4-19-12-27-31-31 19-4 27-12 31-31z" fill="#FFF4C7" opacity=".45"/>
+  <path d="M281 35v62c-4-19-12-27-31-31 19-4 27-12 31-31z" fill="#F7E7FF" opacity=".45"/>
 </svg>
