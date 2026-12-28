@@ -162,21 +162,42 @@ async function refresh() {
   await Promise.all([dashboard(), docs(), context(), window.fillQuizDocuments ? window.fillQuizDocuments() : Promise.resolve()]);
 }
 
-async function init() {
+function setAiPill(text, connected) {
+  const pill = $('#ai-pill');
+  if (!pill) return;
+  pill.textContent = text;
+  pill.classList.toggle('connected', Boolean(connected));
+}
+
+async function init(attempt = 1) {
   try {
     const h = await api('/api/health');
-    $('#ai-pill').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} connected` : 'AI setup needed';
-    $('#ai-status').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} is configured and ready.` : 'AI is currently unavailable. Document help remains available.';
+    if (h.ai_configured) {
+      setAiPill(`${h.ai_provider || 'AI'} connected`, true);
+      $('#ai-status').textContent = `${h.ai_provider || 'AI'} is configured and ready.`;
+    } else {
+      setAiPill('AI setup needed', false);
+      $('#ai-status').textContent = 'AI is currently unavailable. Document help remains available.';
+    }
     if (window.currentUser) {
       await refresh();
     }
   } catch (e) {
+    if (attempt < 3) {
+      setAiPill('Waking up AI…', false);
+      setTimeout(() => init(attempt + 1), 3000);
+      return;
+    }
+    setAiPill('AI offline', false);
     toast('Cannot reach Smart Study backend.');
   }
 }
 window.addEventListener('user-logged-in', () => {
   init();
 });
+if (window.currentUser) {
+  init();
+}
 window.addEventListener('user-logged-out', () => {
   $('#stats').innerHTML = '';
   $('#recent-docs').innerHTML = 'Your library is waiting for its first document.';

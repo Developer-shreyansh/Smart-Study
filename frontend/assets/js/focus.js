@@ -1,7 +1,23 @@
 // Quiz Center and planner refinements, loaded after the shared application shell.
 const focusStyles = document.createElement("link"); focusStyles.rel = "stylesheet"; focusStyles.href = "/assets/css/focus.css"; document.head.append(focusStyles);
 const aestheticStyles = document.createElement("link"); aestheticStyles.rel = "stylesheet"; aestheticStyles.href = "/assets/css/aesthetic.css"; document.head.append(aestheticStyles);
-const polishStyles = document.createElement("link"); polishStyles.rel = "stylesheet"; polishStyles.href = "/assets/css/polish.css"; document.head.append(polishStyles);
+const polishStyles = document.createElement("link"); polishStyles.rel = "stylesheet"; polishStyles.href = "/assets/css/polish.css?v=4"; document.head.append(polishStyles);
+const studioStyles = document.createElement("link"); studioStyles.rel = "stylesheet"; studioStyles.href = "/assets/css/studio.css?v=1"; document.head.append(studioStyles);
+
+// Replace the text glyphs with consistent, scalable navigation icons.
+document.querySelectorAll(".nav[data-page]").forEach(button => {
+  const icon = button.dataset.page;
+  const label = button.querySelector("span");
+  if (!label || !["dashboard", "library", "tutor", "quiz", "planner", "settings"].includes(icon)) return;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "nav-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `/assets/icons/ui.svg#${icon}`);
+  svg.append(use);
+  button.replaceChildren(svg, label);
+});
 const focusApi = async (url, options = {}) => {
   const headers = window.getAuthHeaders ? window.getAuthHeaders(options.headers || {}) : (options.headers || {});
   const response = await fetch(url, { ...options, headers });

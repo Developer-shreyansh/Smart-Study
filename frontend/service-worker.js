@@ -1,16 +1,20 @@
-const CACHE_NAME = "smart-study-shell-v4";
+const CACHE_NAME = "smart-study-shell-v6";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
   "/assets/css/style.css",
   "/assets/css/auth.css",
+  "/assets/css/chat-contrast.css",
   "/assets/css/focus.css",
   "/assets/css/aesthetic.css",
   "/assets/css/polish.css",
+  "/assets/css/studio.css",
   "/assets/js/auth.js",
   "/assets/js/app.js",
   "/assets/js/focus.js",
   "/assets/icons/smart-study.svg",
+  "/assets/icons/study-orbit.svg",
+  "/assets/icons/ui.svg",
   "/assets/icons/smart-study-192.png",
   "/assets/icons/smart-study-512.png"
 ];

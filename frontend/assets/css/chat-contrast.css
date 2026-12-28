@@ -1,0 +1,28 @@
+/* Keep tutor and user messages readable in both themes, regardless of load order. */
+body.dark #chat .message.assistant {
+  background: #293b32 !important;
+  color: #f0f7f1 !important;
+  border: 1px solid #456050 !important;
+}
+
+body.dark #chat .message.user {
+  background: #245e46 !important;
+  color: #ffffff !important;
+  border: 1px solid #38805e !important;
+}
+
+body.dark #chat {
+  background: #19231d !important;
+  border-color: #35463b !important;
+}
+
+body.dark #chat-form input {
+  color: #f0f7f1 !important;
+  background: #222e26 !important;
+  border-color: #415346 !important;
+}
+
+body.dark #chat-form input::placeholder {
+  color: #aab9ae;
+  opacity: 1;
+}
