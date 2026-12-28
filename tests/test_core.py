@@ -44,10 +44,19 @@ class SmartStudyCoreTests(unittest.TestCase):
         (cls.temp_path / "database").mkdir(parents=True, exist_ok=True)
         cls.db_path_patch = patch("backend.database.DB_PATH", cls.temp_path / "database" / "tests.sqlite3")
         cls.db_path_patch.start()
+        from dataclasses import replace
+        from backend.config import settings
+        cls.local_settings = replace(settings, database_url='', data_dir=cls.temp_path)
+        cls.database_mode_patch = patch('backend.database.settings', cls.local_settings)
+        cls.database_mode_patch.start()
+        cls.app_settings_patch = patch('backend.app.settings', cls.local_settings)
+        cls.app_settings_patch.start()
 
     @classmethod
     def tearDownClass(cls):
         cls.db_path_patch.stop()
+        cls.database_mode_patch.stop()
+        cls.app_settings_patch.stop()
         cls.temp_dir.cleanup()
 
     def setUp(self):
@@ -63,6 +72,7 @@ class SmartStudyCoreTests(unittest.TestCase):
             openrouter_model="openrouter/free",
             groq_model="openai/gpt-oss-20b",
             data_dir=self.temp_path,
+            database_url='',
         )
         base.update(overrides)
         return SimpleNamespace(**base)

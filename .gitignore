@@ -2,3 +2,7 @@
 .env
 __pycache__/
 venv/
+.venv/
+data/database/*.sqlite3
+data/database/*.sqlite3-*
+logs/*.log

@@ -1,8 +1,19 @@
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const api = async (u, o = {}) => {
-  const r = await fetch(u, o), d = await r.json();
+  const headers = window.getAuthHeaders ? window.getAuthHeaders(o.headers || {}) : (o.headers || {});
+  const r = await fetch(u, { ...o, headers }), d = await r.json();
   if (!r.ok) throw Error(d.detail || 'Something went wrong.');
   return d;
+};
+const formatDate = value => {
+  if (!value) return '';
+  const normalized = String(value).includes('T') || String(value).endsWith('Z') ? value : value + 'Z';
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleDateString();
+};
+const fileUrl = id => {
+  const token = window.getAuthToken ? window.getAuthToken() : '';
+  return `/api/documents/${id}/file` + (token ? `?token=${encodeURIComponent(token)}` : '');
 };
 const esc = s => String(s).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
 const docLabel = d => d.file_type === 'image' ? 'Image' : `${d.pages} ${d.pages === 1 ? 'page' : 'pages'}`;
@@ -41,9 +52,9 @@ async function docs() {
   h.innerHTML = data.length
     ? data.map(d => {
       const thumb = d.file_type === 'image'
-        ? `<img class="doc-thumb" src="/api/documents/${d.id}/file" alt="${esc(d.title)}" loading="lazy">`
+        ? `<img class="doc-thumb" src="${fileUrl(d.id)}" alt="${esc(d.title)}" loading="lazy">`
         : '<div class="icon">▣</div>';
-      return `<article class="doc">${thumb}<h3>${esc(d.title)}</h3><small class="muted">${docLabel(d)} · ${new Date(d.created_at + 'Z').toLocaleDateString()}</small><div class="doc-actions"><button class="link read" data-id="${d.id}">Read</button><button class="link danger del" data-id="${d.id}">Delete</button></div></article>`;
+      return `<article class="doc">${thumb}<h3>${esc(d.title)}</h3><small class="muted">${docLabel(d)} · ${formatDate(d.created_at)}</small><div class="doc-actions"><button class="link read" data-id="${d.id}">Read</button><button class="link danger del" data-id="${d.id}">Delete</button></div></article>`;
     }).join('')
     : '<div class="empty">Upload a PDF, JPG, or PNG to start building your study library.</div>';
   $$('.read').forEach(b => b.onclick = () => read(b.dataset.id));
@@ -60,7 +71,7 @@ async function read(id) {
   const d = await api('/api/documents/' + id);
   const isImage = d.file_type === 'image';
   const imageMarkup = isImage
-    ? `<img class="doc-reader-img" src="/api/documents/${d.id}/file" alt="${esc(d.title)}">`
+    ? `<img class="doc-reader-img" src="${fileUrl(d.id)}" alt="${esc(d.title)}">`
     : '';
   const bodyText = d.text_content
     ? esc(d.text_content)
@@ -154,14 +165,24 @@ async function refresh() {
 async function init() {
   try {
     const h = await api('/api/health');
-    $('#ai-pill').textContent = h.ai_configured ? 'Gemini connected' : 'AI setup needed';
-    $('#ai-status').textContent = h.ai_configured ? 'Gemini is configured and ready.' : 'Gemini is not configured. Add GEMINI_API_KEY to .env to enable it.';
-    refresh();
+    $('#ai-pill').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} connected` : 'AI setup needed';
+    $('#ai-status').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} is configured and ready.` : 'No AI key configured. Add GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY to .env to enable it.';
+    if (window.currentUser) {
+      await refresh();
+    }
   } catch (e) {
     toast('Cannot reach Smart Study backend.');
   }
 }
-init();
+window.addEventListener('user-logged-in', () => {
+  init();
+});
+window.addEventListener('user-logged-out', () => {
+  $('#stats').innerHTML = '';
+  $('#recent-docs').innerHTML = 'Your library is waiting for its first document.';
+  $('#next-tasks').innerHTML = 'No upcoming tasks. Add one in Study Planner.';
+  $('#documents').innerHTML = 'Upload a PDF, JPG, or PNG to start building your study library.';
+});
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
 let installPrompt;

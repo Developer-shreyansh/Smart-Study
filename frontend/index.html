@@ -1,11 +1,189 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f4"><meta name="description" content="Smart Study helps you organize learning, study PDFs and images, practice quizzes, and plan your sessions."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/icons/smart-study.svg" type="image/svg+xml"><title>Smart Study — Learn with clarity</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
-<div class="shell"><aside><a class="brand" href="#dashboard"><span class="logo">S</span><span>Smart <b>Study</b></span></a><nav><button class="nav active" data-page="dashboard">⌂ <span>Dashboard</span></button><button class="nav" data-page="library">▣ <span>My Library</span></button><button class="nav" data-page="tutor">✦ <span>AI Tutor</span></button><button class="nav" data-page="quiz">✓ <span>Quiz Center</span></button><button class="nav" data-page="flashcards">▤ <span>Flashcards</span></button><button class="nav" data-page="planner">□ <span>Study Planner</span></button></nav><div class="side-foot"><button id="theme" class="plain">◐ Theme</button><button class="nav" data-page="settings">⚙ <span>Settings</span></button></div></aside>
-<main><header><div><p id="eyebrow">YOUR LEARNING SPACE</p><h1 id="title">Good to see you</h1></div><div class="header-actions"><span id="ai-pill">AI setup needed</span><button id="install-app" class="install-app" type="button" hidden>Install app</button><button class="avatar" aria-label="Profile">SS</button></div></header>
-<section id="dashboard" class="page active"><div class="hero"><div><p>FOCUS. LEARN. GROW.</p><h2>Build momentum,<br><em>one study session at a time.</em></h2><button class="primary jump" data-target="library">Add a document →</button></div><div class="orb">✦</div></div><div id="stats" class="stats"></div><div class="grid two"><article><h3>Recent documents</h3><div id="recent-docs" class="list empty">Your library is waiting for its first document.</div></article><article><h3>Next up</h3><div id="next-tasks" class="list empty">No upcoming tasks. Add one in Study Planner.</div></article></div></section>
-<section id="library" class="page"><div class="section-head"><div><p class="kicker">MY LIBRARY</p><h2>Study materials, organized.</h2></div><label class="primary upload">Upload PDF / Image<input id="pdf-file" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"></label></div><div class="toolbar"><input id="search" placeholder="Search your documents"><span id="upload-status"></span></div><div id="documents" class="cards empty">Upload a PDF, JPG, or PNG to start building your study library.</div></section>
- <section id="tutor" class="page"><div class="section-head"><div><p class="kicker">AI TUTOR · OFFLINE READY</p><h2>Your patient study partner.</h2><p class="muted">Ask questions about your PDFs and images. Add an AI key for image analysis and broader answers.</p></div><select id="context-doc"><option value="">Choose a study document</option></select></div><div class="chat" id="chat"><div class="message assistant">Hi! I can help explain your uploaded PDFs and JPG/PNG study images. Choose a document above, then ask a question about it.</div></div><form id="chat-form" class="composer"><input id="question" required maxlength="4000" placeholder="Ask about a selected study document…"><button class="primary">Send</button></form></section>
-<section id="quiz" class="page"><p class="kicker">QUIZ CENTER</p><h2>Test your understanding.</h2><article class="feature"><span>✓</span><div><h3>AI quiz generation</h3><p>Choose a document in AI Tutor and configure your Gemini key to generate a tailored practice quiz. Your completed quizzes will appear here.</p><button class="primary jump" data-target="tutor">Open AI Tutor</button></div></article></section>
-<section id="flashcards" class="page"><p class="kicker">FLASHCARDS</p><h2>Make recall feel effortless.</h2><article class="feature"><span>▤</span><div><h3>Your decks will live here</h3><p>Connect Gemini in Settings to generate flashcards from your topics and saved PDFs.</p><button class="primary jump" data-target="settings">View settings</button></div></article></section>
-<section id="planner" class="page"><div class="section-head"><div><p class="kicker">STUDY PLANNER</p><h2>Make time for what matters.</h2></div></div><form id="task-form" class="task-form"><input id="task-title" required placeholder="What do you need to study?"><input id="task-subject" placeholder="Subject (optional)"><input id="task-date" type="date"><select id="task-priority"><option>Medium</option><option>High</option><option>Low</option></select><button class="primary">Add task</button></form><div id="task-list" class="cards empty">Plan your next study session above.</div></section>
- <section id="settings" class="page"><p class="kicker">SETTINGS</p><h2>Smart Study preferences.</h2><div class="grid two"><article><h3>AI tutor</h3><p id="ai-status">Checking configuration…</p><p class="muted">Offline document question answering works without a key. Optionally configure <code>GEMINI_API_KEY</code> on your own server for broader AI answers. Never place a shared secret in browser code.</p></article><article><h3>About Smart Study</h3><p>Version 1.0.0</p><p class="muted">A private, local-first study workspace for your documents, plans, and learning progress.</p></article></div></section>
-</main></div><div id="toast"></div><script src="/assets/js/app.js"></script><script src="/assets/js/focus.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="Smart Study helps you organize learning, study PDFs and images, practice quizzes, and plan your sessions.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icons/smart-study.svg" type="image/svg+xml">
+  <title>Smart Study — Learn with clarity</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/auth.css?v=3">
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-shell">
+      <section class="auth-showcase" aria-hidden="true">
+        <div class="auth-glow auth-glow-1"></div>
+        <div class="auth-glow auth-glow-2"></div>
+        <div class="auth-brand">
+          <span class="logo">S</span>
+          <span>Smart <b>Study</b></span>
+        </div>
+        <div class="auth-copy">
+          <p class="auth-kicker">YOUR PERSONAL STUDY STUDIO</p>
+          <h1>Learn deeply,<br><em>remember effortlessly.</em></h1>
+          <p class="auth-sub">Upload PDFs or lecture photos, ask an AI tutor grounded in your notes, and stay ahead of every deadline — synced securely to your account.</p>
+        </div>
+        <ul class="auth-features">
+          <li>
+            <span class="auth-feat-icon">✦</span>
+            <div><strong>AI Tutor for PDFs &amp; Images</strong><small>Instant explanations grounded in your own materials.</small></div>
+          </li>
+          <li>
+            <span class="auth-feat-icon">✓</span>
+            <div><strong>Smart Practice Quizzes</strong><small>Turn any chapter or topic into instant MCQ sets.</small></div>
+          </li>
+          <li>
+            <span class="auth-feat-icon">☁</span>
+            <div><strong>Private Cloud Sync</strong><small>Your library, scores, and tasks follow you anywhere.</small></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-brand auth-brand-mobile">
+            <span class="logo">S</span>
+            <span>Smart <b>Study</b></span>
+          </div>
+
+          <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+            <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Log In</button>
+            <button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <div class="auth-header">
+            <h2 id="auth-heading">Welcome back</h2>
+            <p id="auth-subtitle" class="auth-subtitle">Sign in to continue to your study workspace.</p>
+          </div>
+
+          <form id="auth-form" class="auth-form">
+            <div id="auth-name-group" class="auth-field" style="display: none;">
+              <label for="auth-name">Full name</label>
+              <input id="auth-name" type="text" placeholder="e.g. Aarav Patel" autocomplete="name">
+            </div>
+
+            <div class="auth-field">
+              <label for="auth-email">Email address</label>
+              <input id="auth-email" type="email" required placeholder="you@example.com" autocomplete="email">
+            </div>
+
+            <div class="auth-field">
+              <label for="auth-password">Password</label>
+              <div class="auth-password-wrap">
+                <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
+                <button id="auth-eye" class="auth-eye" type="button" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <p id="auth-error" class="auth-alert auth-alert-error" hidden></p>
+            <p id="auth-info" class="auth-alert auth-alert-info" hidden></p>
+
+            <button id="auth-submit" class="auth-submit" type="submit">
+              <span id="auth-submit-label">Log In</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            <button id="auth-toggle" class="auth-toggle-btn" type="button">
+              Don't have an account? <b>Create one</b>
+            </button>
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="shell" id="app-shell" style="display: none;">
+    <aside>
+      <a class="brand" href="#dashboard"><span class="logo">S</span><span>Smart <b>Study</b></span></a>
+      <nav>
+        <button class="nav active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav" data-page="library">▣ <span>My Library</span></button>
+        <button class="nav" data-page="tutor">✦ <span>AI Tutor</span></button>
+        <button class="nav" data-page="quiz">✓ <span>Quiz Center</span></button>
+        <button class="nav" data-page="flashcards">▤ <span>Flashcards</span></button>
+        <button class="nav" data-page="planner">□ <span>Study Planner</span></button>
+      </nav>
+      <div class="side-foot">
+        <button id="theme" class="plain">◐ Theme</button>
+        <button class="nav" data-page="settings">⚙ <span>Settings</span></button>
+        <button id="logout-btn" class="plain logout-btn" type="button">⎋ <span>Log Out</span></button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <p id="eyebrow">YOUR LEARNING SPACE</p>
+          <h1 id="title">Good to see you</h1>
+        </div>
+        <div class="header-actions">
+          <span id="ai-pill">AI setup needed</span>
+          <button id="install-app" class="install-app" type="button" hidden>Install app</button>
+          <button id="user-avatar" class="avatar" aria-label="Profile">SS</button>
+        </div>
+      </header>
+      <section id="dashboard" class="page active">
+        <div class="hero">
+          <div>
+            <p>FOCUS. LEARN. GROW.</p>
+            <h2>Build momentum,<br><em>one study session at a time.</em></h2>
+            <button class="primary jump" data-target="library">Add a document →</button>
+          </div>
+          <div class="orb">✦</div>
+        </div>
+        <div id="stats" class="stats"></div>
+        <div class="grid two">
+          <article><h3>Recent documents</h3><div id="recent-docs" class="list empty">Your library is waiting for its first document.</div></article>
+          <article><h3>Next up</h3><div id="next-tasks" class="list empty">No upcoming tasks. Add one in Study Planner.</div></article>
+        </div>
+      </section>
+      <section id="library" class="page">
+        <div class="section-head">
+          <div><p class="kicker">MY LIBRARY</p><h2>Study materials, organized.</h2></div>
+          <label class="primary upload">Upload PDF / Image<input id="pdf-file" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"></label>
+        </div>
+        <div class="toolbar"><input id="search" placeholder="Search your documents"><span id="upload-status"></span></div>
+        <div id="documents" class="cards empty">Upload a PDF, JPG, or PNG to start building your study library.</div>
+      </section>
+      <section id="tutor" class="page">
+        <div class="section-head">
+          <div><p class="kicker">AI TUTOR · OFFLINE READY</p><h2>Your patient study partner.</h2><p class="muted">Ask questions about your PDFs and images. Add an AI key for image analysis and broader answers.</p></div>
+          <select id="context-doc"><option value="">Choose a study document</option></select>
+        </div>
+        <div class="chat" id="chat"><div class="message assistant">Hi! I can help explain your uploaded PDFs and JPG/PNG study images. Choose a document above, then ask a question about it.</div></div>
+        <form id="chat-form" class="composer"><input id="question" required maxlength="4000" placeholder="Ask about a selected study document…"><button class="primary">Send</button></form>
+      </section>
+      <section id="quiz" class="page">
+        <p class="kicker">QUIZ CENTER</p><h2>Test your understanding.</h2>
+        <article class="feature"><span>✓</span><div><h3>AI quiz generation</h3><p>Choose a document in AI Tutor and configure your Gemini key to generate a tailored practice quiz. Your completed quizzes will appear here.</p><button class="primary jump" data-target="tutor">Open AI Tutor</button></div></article>
+      </section>
+      <section id="flashcards" class="page">
+        <p class="kicker">FLASHCARDS</p><h2>Make recall feel effortless.</h2>
+        <article class="feature"><span>▤</span><div><h3>Your decks will live here</h3><p>Connect Gemini in Settings to generate flashcards from your topics and saved PDFs.</p><button class="primary jump" data-target="settings">View settings</button></div></article>
+      </section>
+      <section id="planner" class="page">
+        <div class="section-head"><div><p class="kicker">STUDY PLANNER</p><h2>Make time for what matters.</h2></div></div>
+        <form id="task-form" class="task-form"><input id="task-title" required placeholder="What do you need to study?"><input id="task-subject" placeholder="Subject (optional)"><input id="task-date" type="date"><select id="task-priority"><option>Medium</option><option>High</option><option>Low</option></select><button class="primary">Add task</button></form>
+        <div id="task-list" class="cards empty">Plan your next study session above.</div>
+      </section>
+      <section id="settings" class="page">
+        <p class="kicker">SETTINGS</p><h2>Smart Study preferences.</h2>
+        <div class="grid two">
+          <article><h3>AI tutor</h3><p id="ai-status">Checking configuration…</p><p class="muted">Offline document question answering works without a key. Optionally configure <code>GEMINI_API_KEY</code> on your own server for broader AI answers. Never place a shared secret in browser code.</p></article>
+          <article><h3>About Smart Study</h3><p>Version 1.0.0</p><p class="muted">A private, cloud-synced study workspace for your documents, plans, and learning progress.</p></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/auth.js?v=3"></script>
+  <script src="/assets/js/app.js?v=3"></script>
+  <script src="/assets/js/focus.js?v=3"></script>
+</body>
+</html>

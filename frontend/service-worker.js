@@ -1,10 +1,13 @@
-const CACHE_NAME = "smart-study-shell-v2";
+const CACHE_NAME = "smart-study-shell-v3";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
   "/assets/css/style.css",
+  "/assets/css/auth.css",
   "/assets/css/focus.css",
   "/assets/css/aesthetic.css",
+  "/assets/css/polish.css",
+  "/assets/js/auth.js",
   "/assets/js/app.js",
   "/assets/js/focus.js",
   "/assets/icons/smart-study.svg"
@@ -39,11 +42,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+  // Network-first for assets so UI updates appear immediately while keeping offline fallback.
+  event.respondWith(fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
     }
     return response;
-  })));
+  }).catch(async () => (await caches.match(request)) || Response.error()));
 });

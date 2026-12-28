@@ -1,11 +1,19 @@
 // Quiz Center and planner refinements, loaded after the shared application shell.
 const focusStyles = document.createElement("link"); focusStyles.rel = "stylesheet"; focusStyles.href = "/assets/css/focus.css"; document.head.append(focusStyles);
 const aestheticStyles = document.createElement("link"); aestheticStyles.rel = "stylesheet"; aestheticStyles.href = "/assets/css/aesthetic.css"; document.head.append(aestheticStyles);
+const polishStyles = document.createElement("link"); polishStyles.rel = "stylesheet"; polishStyles.href = "/assets/css/polish.css"; document.head.append(polishStyles);
 const focusApi = async (url, options = {}) => {
-  const response = await fetch(url, options);
+  const headers = window.getAuthHeaders ? window.getAuthHeaders(options.headers || {}) : (options.headers || {});
+  const response = await fetch(url, { ...options, headers });
   const data = await response.json();
   if (!response.ok) throw new Error(data.detail || "Something went wrong.");
   return data;
+};
+const focusDate = value => {
+  if (!value) return "";
+  const normalized = String(value).includes("T") || String(value).endsWith("Z") ? value : value + "Z";
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleDateString();
 };
 const focusEsc = value => String(value ?? "").replace(/[&<>\"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const focusToast = message => { const node = document.querySelector("#toast"); node.textContent = message; node.style.display = "block"; setTimeout(() => node.style.display = "none", 2800); };
@@ -43,7 +51,7 @@ async function loadQuizHistory() {
   const history = await focusApi("/api/quizzes");
   const node = document.querySelector("#quiz-history-list");
   node.className = history.length ? "history-list" : "muted";
-  node.innerHTML = history.length ? history.map(q => `<div class="history-item"><span><b>${focusEsc(q.title)}</b><small>${new Date(q.created_at + "Z").toLocaleDateString()}</small></span><strong>${q.score == null ? "Not submitted" : `${q.score}/${q.total}`}</strong></div>`).join("") : "No attempts yet. Your completed quizzes will appear here.";
+  node.innerHTML = history.length ? history.map(q => `<div class="history-item"><span><b>${focusEsc(q.title)}</b><small>${focusDate(q.created_at)}</small></span><strong>${q.score == null ? "Not submitted" : `${q.score}/${q.total}`}</strong></div>`).join("") : "No attempts yet. Your completed quizzes will appear here.";
 }
 let activeQuiz = null;
 function showQuiz(quiz) {
@@ -99,4 +107,13 @@ document.querySelector("#task-form").onsubmit = async event => {
     event.target.reset(); currentFilter="open"; document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active",b.dataset.filter==="open")); renderPlanner(); focusToast("Task added to your plan.");
   } catch (error) { focusToast(error.message); }
 };
-fillQuizDocuments().catch(() => {}); loadQuizHistory().catch(() => {}); renderPlanner().catch(() => {});
+window.addEventListener("user-logged-in", () => {
+  fillQuizDocuments().catch(() => {});
+  loadQuizHistory().catch(() => {});
+  renderPlanner().catch(() => {});
+});
+if (window.currentUser) {
+  fillQuizDocuments().catch(() => {});
+  loadQuizHistory().catch(() => {});
+  renderPlanner().catch(() => {});
+}

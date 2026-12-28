@@ -20,6 +20,9 @@ class Settings:
     groq_vision_model: str = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     data_dir: Path = ROOT / "data"
+    database_url: str = os.getenv("DATABASE_URL", "")
+    supabase_url: str = os.getenv("SUPABASE_URL", "").rstrip("/")
+    supabase_publishable_key: str = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 
 settings = Settings()
 settings.data_dir.joinpath("uploads").mkdir(parents=True, exist_ok=True)
