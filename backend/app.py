@@ -107,6 +107,11 @@ def home():
     return FileResponse(ROOT / "frontend" / "index.html")
 
 
+@app.get("/privacy.html")
+def privacy():
+    return FileResponse(ROOT / "frontend" / "privacy.html")
+
+
 @app.get("/manifest.webmanifest")
 def manifest():
     return FileResponse(ROOT / "frontend" / "manifest.webmanifest", media_type="application/manifest+json")

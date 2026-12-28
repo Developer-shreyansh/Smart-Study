@@ -7,6 +7,7 @@
   <meta name="description" content="Smart Study helps you organize learning, study PDFs and images, practice quizzes, and plan your sessions.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icons/smart-study.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/smart-study-192.png">
   <title>Smart Study — Learn with clarity</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/auth.css?v=3">
@@ -159,11 +160,11 @@
       </section>
       <section id="quiz" class="page">
         <p class="kicker">QUIZ CENTER</p><h2>Test your understanding.</h2>
-        <article class="feature"><span>✓</span><div><h3>AI quiz generation</h3><p>Choose a document in AI Tutor and configure your Gemini key to generate a tailored practice quiz. Your completed quizzes will appear here.</p><button class="primary jump" data-target="tutor">Open AI Tutor</button></div></article>
+        <article class="feature"><span>✓</span><div><h3>AI quiz generation</h3><p>Choose a document in AI Tutor to generate a tailored practice quiz. Your completed quizzes will appear here.</p><button class="primary jump" data-target="tutor">Open AI Tutor</button></div></article>
       </section>
       <section id="flashcards" class="page">
         <p class="kicker">FLASHCARDS</p><h2>Make recall feel effortless.</h2>
-        <article class="feature"><span>▤</span><div><h3>Your decks will live here</h3><p>Connect Gemini in Settings to generate flashcards from your topics and saved PDFs.</p><button class="primary jump" data-target="settings">View settings</button></div></article>
+        <article class="feature"><span>▤</span><div><h3>Your decks will live here</h3><p>Flashcard generation is not available yet.</p></div></article>
       </section>
       <section id="planner" class="page">
         <div class="section-head"><div><p class="kicker">STUDY PLANNER</p><h2>Make time for what matters.</h2></div></div>
@@ -173,7 +174,7 @@
       <section id="settings" class="page">
         <p class="kicker">SETTINGS</p><h2>Smart Study preferences.</h2>
         <div class="grid two">
-          <article><h3>AI tutor</h3><p id="ai-status">Checking configuration…</p><p class="muted">Offline document question answering works without a key. Optionally configure <code>GEMINI_API_KEY</code> on your own server for broader AI answers. Never place a shared secret in browser code.</p></article>
+          <article><h3>AI tutor</h3><p id="ai-status">Checking configuration…</p><p class="muted">Document help remains available locally when the AI provider is unavailable.</p></article>
           <article><h3>About Smart Study</h3><p>Version 1.0.0</p><p class="muted">A private, cloud-synced study workspace for your documents, plans, and learning progress.</p></article>
         </div>
       </section>
@@ -181,6 +182,7 @@
   </div>
 
   <div id="toast"></div>
+  <footer><a href="/privacy.html">Privacy Policy</a></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/auth.js?v=3"></script>
   <script src="/assets/js/app.js?v=3"></script>

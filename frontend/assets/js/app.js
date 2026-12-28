@@ -166,7 +166,7 @@ async function init() {
   try {
     const h = await api('/api/health');
     $('#ai-pill').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} connected` : 'AI setup needed';
-    $('#ai-status').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} is configured and ready.` : 'No AI key configured. Add GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY to .env to enable it.';
+    $('#ai-status').textContent = h.ai_configured ? `${h.ai_provider || 'AI'} is configured and ready.` : 'AI is currently unavailable. Document help remains available.';
     if (window.currentUser) {
       await refresh();
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-study-shell-v3";
+const CACHE_NAME = "smart-study-shell-v4";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -10,7 +10,9 @@ const APP_SHELL = [
   "/assets/js/auth.js",
   "/assets/js/app.js",
   "/assets/js/focus.js",
-  "/assets/icons/smart-study.svg"
+  "/assets/icons/smart-study.svg",
+  "/assets/icons/smart-study-192.png",
+  "/assets/icons/smart-study-512.png"
 ];
 
 self.addEventListener("install", (event) => {
