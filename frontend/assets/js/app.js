@@ -1,8 +1,22 @@
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const api = async (u, o = {}) => {
   const headers = window.getAuthHeaders ? window.getAuthHeaders(o.headers || {}) : (o.headers || {});
-  const r = await fetch(u, { ...o, headers }), d = await r.json();
-  if (!r.ok) throw Error(d.detail || 'Something went wrong.');
+  const r = await fetch(u, { ...o, headers });
+  const raw = await r.text();
+  let d = null;
+  if (raw) {
+    try {
+      d = JSON.parse(raw);
+    } catch {
+      d = null;
+    }
+  }
+  if (!r.ok) {
+    throw Error(d?.detail || (r.status === 502 || r.status === 504 ? 'The AI server took too long to respond. Please try again.' : `Request failed (${r.status}).`));
+  }
+  if (!d) {
+    throw Error('Empty response from server. Please try again.');
+  }
   return d;
 };
 const formatDate = value => {

@@ -143,7 +143,10 @@ def ask(
         try:
             from google import genai
             from google.genai import types
-            client = genai.Client(api_key=settings.gemini_api_key)
+            client = genai.Client(
+                api_key=settings.gemini_api_key,
+                http_options=types.HttpOptions(timeout=12000),
+            )
             contents = (
                 [types.Part.from_bytes(data=prepared_bytes, mime_type=prepared_mime), user_text]
                 if has_image
@@ -193,7 +196,7 @@ def ask(
                         json={"model": model_name, "messages": [
                             {"role": "system", "content": "You are Smart Study, a clear and encouraging study tutor. If document context or an image is supplied, ground your answer in it and say if it does not contain the answer. When asked for code, provide a complete correct solution and explain it briefly."},
                             {"role": "user", "content": user_content},
-                        ]}, timeout=45,
+                        ]}, timeout=12,
                     )
                     response.raise_for_status()
                     answer = response.json()["choices"][0]["message"]["content"]
@@ -238,7 +241,7 @@ def ask(
                 json={"model": settings.openrouter_model, "messages": [
                     {"role": "system", "content": "You are Smart Study, a clear and encouraging study tutor. If document context or an image is supplied, ground answers only in it and say when it does not contain the answer."},
                     {"role": "user", "content": user_content},
-                ]}, timeout=45,
+                ]}, timeout=12,
             )
             response.raise_for_status()
             answer = response.json()["choices"][0]["message"]["content"]
