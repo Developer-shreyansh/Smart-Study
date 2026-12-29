@@ -1,4 +1,4 @@
-/* Smart Study — Pomodoro Focus Timer */
+/* Smart Study — Pomodoro Focus Timer (Violet Theme) */
 .timer-sound-toggle {
   display: inline-flex;
   align-items: center;
@@ -11,11 +11,11 @@
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(20, 48, 32, 0.04);
+  box-shadow: 0 4px 12px rgba(64, 38, 116, 0.05);
 }
 
 .timer-sound-toggle input {
-  accent-color: #1f764f;
+  accent-color: #6846c8;
   width: 15px;
   height: 15px;
   cursor: pointer;
@@ -31,19 +31,18 @@
 .timer-card {
   padding: 32px 28px;
   border-radius: 24px;
-  background: rgba(255, 255, 252, 0.94);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(25, 38, 30, 0.08);
-  box-shadow: 0 18px 44px rgba(20, 48, 32, 0.07), inset 0 1px rgba(255, 255, 255, 0.85);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow, 0 18px 44px rgba(64, 38, 116, 0.08));
   display: grid;
   justify-items: center;
   gap: 26px;
 }
 
 body.dark .timer-card {
-  background: rgba(22, 31, 26, 0.92);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: 0 18px 44px rgba(8, 3, 20, 0.34);
 }
 
 .timer-modes {
@@ -53,11 +52,11 @@ body.dark .timer-card {
   gap: 6px;
   padding: 5px;
   border-radius: 14px;
-  background: #edf1e9;
+  background: var(--soft, #eee7ff);
 }
 
 body.dark .timer-modes {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(188, 160, 255, 0.1);
 }
 
 .timer-mode {
@@ -77,13 +76,13 @@ body.dark .timer-modes {
 
 .timer-mode.active {
   background: #ffffff;
-  color: #155c3c;
-  box-shadow: 0 4px 12px rgba(20, 48, 32, 0.09);
+  color: #50329e;
+  box-shadow: 0 4px 12px rgba(64, 38, 116, 0.1);
 }
 
 body.dark .timer-mode.active {
-  background: linear-gradient(135deg, #c7ef6f, #9fd84f);
-  color: #112e20;
+  background: linear-gradient(135deg, #bca0ff, #8d68e8);
+  color: #1f133b;
 }
 
 .timer-ring-wrap {
@@ -102,12 +101,12 @@ body.dark .timer-mode.active {
 
 .timer-track {
   fill: none;
-  stroke: rgba(28, 124, 84, 0.1);
+  stroke: rgba(104, 70, 200, 0.13);
   stroke-width: 11;
 }
 
 body.dark .timer-track {
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(188, 160, 255, 0.14);
 }
 
 .timer-progress {
@@ -118,7 +117,7 @@ body.dark .timer-track {
   stroke-dasharray: 703.72;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.35s linear;
-  filter: drop-shadow(0 0 8px rgba(35, 138, 90, 0.25));
+  filter: drop-shadow(0 0 10px rgba(104, 70, 200, 0.28));
 }
 
 .timer-center {
@@ -135,12 +134,12 @@ body.dark .timer-track {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: var(--green);
+  color: var(--violet, #6846c8);
 }
 
 .timer-display {
-  font: 700 58px/1 'Playfair Display', serif;
-  letter-spacing: -2px;
+  font: 700 58px/1 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -2.5px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -155,18 +154,18 @@ body.dark .timer-track {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: rgba(28, 124, 84, 0.16);
+  background: rgba(104, 70, 200, 0.18);
   transition: all 0.2s ease;
 }
 
 .timer-cycle i.done {
-  background: #1f764f;
-  box-shadow: 0 0 0 3px rgba(31, 118, 79, 0.18);
+  background: #6846c8;
+  box-shadow: 0 0 0 3px rgba(104, 70, 200, 0.22);
 }
 
 body.dark .timer-cycle i.done {
-  background: #c7ef6f;
-  box-shadow: 0 0 0 3px rgba(199, 239, 111, 0.22);
+  background: #bca0ff;
+  box-shadow: 0 0 0 3px rgba(188, 160, 255, 0.26);
 }
 
 .timer-controls {
@@ -194,8 +193,14 @@ body.dark .timer-cycle i.done {
 }
 
 .timer-btn-ghost:hover {
-  border-color: rgba(28, 124, 84, 0.35);
-  background: var(--soft);
+  border-color: #bba3f1;
+  background: var(--soft, #eee7ff);
+  color: #50329e;
+}
+
+body.dark .timer-btn-ghost:hover {
+  border-color: #8f6ee0;
+  color: #e4d1ff;
 }
 
 .timer-custom {
@@ -225,8 +230,8 @@ body.dark .timer-cycle i.done {
 
 .timer-custom input:focus {
   outline: none;
-  border-color: #1f764f;
-  box-shadow: 0 0 0 3px rgba(31, 118, 79, 0.14);
+  border-color: #6846c8;
+  box-shadow: 0 0 0 3px rgba(104, 70, 200, 0.16);
 }
 
 .timer-side {
@@ -245,7 +250,7 @@ body.dark .timer-cycle i.done {
   border-radius: 18px;
   background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 26px rgba(20, 48, 32, 0.05);
+  box-shadow: var(--shadow, 0 10px 26px rgba(64, 38, 116, 0.06));
 }
 
 .timer-stat-card span {
@@ -258,24 +263,26 @@ body.dark .timer-cycle i.done {
 .timer-stat-card b {
   display: block;
   margin-top: 8px;
-  font: 700 30px/1.1 'Playfair Display', serif;
+  font: 700 30px/1.1 'DM Sans', system-ui, sans-serif;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .timer-streak-card {
   grid-column: 1 / -1;
-  background: linear-gradient(125deg, #144833, #1e6e4b);
-  border: 0;
+  background:
+    radial-gradient(ellipse at 90% 15%, rgba(185, 143, 255, 0.4), transparent 55%),
+    linear-gradient(125deg, #27164e, #432977 62%, #6243a4);
+  border: 1px solid rgba(198, 169, 255, 0.3);
   color: #ffffff;
 }
 
 .timer-streak-card span {
-  color: rgba(214, 247, 134, 0.9);
+  color: rgba(224, 202, 255, 0.92);
 }
 
 .timer-streak-card b {
-  color: #d6f786;
+  color: #e6d6ff;
 }
 
 .timer-custom-box,
@@ -284,7 +291,7 @@ body.dark .timer-cycle i.done {
   border-radius: 18px;
   background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 26px rgba(20, 48, 32, 0.045);
+  box-shadow: var(--shadow, 0 10px 26px rgba(64, 38, 116, 0.05));
 }
 
 .timer-custom-box h3 {
@@ -313,18 +320,19 @@ body.dark .timer-cycle i.done {
 }
 
 .timer-preset:hover {
-  border-color: rgba(28, 124, 84, 0.35);
+  border-color: #bba3f1;
 }
 
 .timer-preset.active {
-  background: linear-gradient(135deg, #1f764f, #155639);
+  background: linear-gradient(135deg, #7558d6, #5739b3);
   border-color: transparent;
   color: #ffffff;
+  box-shadow: 0 5px 14px rgba(93, 62, 181, 0.24);
 }
 
 body.dark .timer-preset.active {
-  background: linear-gradient(135deg, #c7ef6f, #9fd84f);
-  color: #112e20;
+  background: linear-gradient(135deg, #bca0ff, #8d68e8);
+  color: #1f133b;
 }
 
 .timer-tip-text {
