@@ -97,7 +97,7 @@ class SmartStudyCoreTests(unittest.TestCase):
             )
         try:
             with patch("backend.app.settings", self._fake_settings()):
-                result = chat(ChatRequest(question="What is photosynthesis?", document_id=doc_id))
+                result = chat(ChatRequest(question="What is photosynthesis?", document_id=doc_id), user_id="local")
             self.assertEqual(result["mode"], "offline")
             self.assertIn("chemical energy", result["answer"])
             self.assertEqual(result["sources"][0]["page"], 1)
@@ -105,17 +105,29 @@ class SmartStudyCoreTests(unittest.TestCase):
             with connect() as con:
                 con.execute("DELETE FROM documents WHERE id=?", (doc_id,))
 
+    def test_openrouter_fallback_after_empty_groq_response(self):
+        fake_settings = self._fake_settings(groq_api_key="test-groq", openrouter_api_key="test-router")
+        empty = MagicMock()
+        empty.json.side_effect = ValueError("empty response")
+        success = MagicMock()
+        success.json.return_value = {"choices": [{"message": {"content": "A complete answer."}}]}
+        with patch("backend.services.ai.settings", fake_settings), patch("requests.post", side_effect=[empty, success]) as post:
+            answer, live = ai_ask("Explain gravity")
+        self.assertTrue(live)
+        self.assertEqual(answer, "A complete answer.")
+        self.assertIn("openrouter.ai", post.call_args_list[1].args[0])
+
     def test_openrouter_key_uses_live_provider_path(self):
         fake_settings = self._fake_settings(openrouter_api_key="test-key")
         with patch("backend.app.settings", fake_settings), patch("backend.app.ask", return_value=("Hello from the tutor.", True)):
-            result = chat(ChatRequest(question="Explain gravity"))
+            result = chat(ChatRequest(question="Explain gravity"), user_id="local")
         self.assertTrue(result["live_ai"])
         self.assertEqual(result["mode"], "openrouter")
         self.assertEqual(result["answer"], "Hello from the tutor.")
 
     def test_greeting_gets_natural_reply_without_model_call(self):
         with patch("backend.app.ask", side_effect=AssertionError("small talk should be local")):
-            result = chat(ChatRequest(question="How are you?"))
+            result = chat(ChatRequest(question="How are you?"), user_id="local")
         self.assertEqual(result["mode"], "local")
         self.assertIn("What are you studying", result["answer"])
 
@@ -125,9 +137,9 @@ class SmartStudyCoreTests(unittest.TestCase):
             for i in range(3)
         ]}
         with patch("backend.app.ask", return_value=(json.dumps(payload), True)):
-            quiz = generate_quiz(QuizRequest(topic="Loops", count=3))
+            quiz = generate_quiz(QuizRequest(topic="Loops", count=3), user_id="local")
         try:
-            result = submit_quiz(quiz["id"], QuizSubmission(answers=[0, 1, 0]))
+            result = submit_quiz(quiz["id"], QuizSubmission(answers=[0, 1, 0]), user_id="local")
             self.assertEqual(result["score"], 2)
             self.assertEqual(result["total"], 3)
             self.assertFalse(result["review"][1]["is_correct"])
@@ -210,7 +222,7 @@ class SmartStudyCoreTests(unittest.TestCase):
             with patch("backend.app.settings", fake_settings), patch(
                 "backend.app.ask", return_value=("This diagram shows F = ma.", True)
             ) as mock_ask:
-                chat_res = chat(ChatRequest(question="Explain this diagram", document_id=doc_id))
+                chat_res = chat(ChatRequest(question="Explain this diagram", document_id=doc_id), user_id="local")
             self.assertTrue(chat_res["live_ai"])
             self.assertEqual(chat_res["sources"], [{"document": "physics", "page": 1}])
             self.assertEqual(mock_ask.call_args.kwargs["image_mime"], "image/png")
@@ -223,7 +235,7 @@ class SmartStudyCoreTests(unittest.TestCase):
             with patch("backend.app.settings", fake_settings), patch(
                 "backend.app.ask", return_value=(json.dumps(quiz_payload), True)
             ) as mock_quiz_ask:
-                quiz = generate_quiz(QuizRequest(document_id=doc_id, count=3))
+                quiz = generate_quiz(QuizRequest(document_id=doc_id, count=3), user_id="local")
             self.assertEqual(len(quiz["questions"]), 3)
             self.assertEqual(mock_quiz_ask.call_args.kwargs["image_mime"], "image/png")
             with connect() as con:

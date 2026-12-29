@@ -376,11 +376,6 @@ def chat(req: ChatRequest, user_id: str = Depends(get_current_user_id)):
         elif settings.gemini_api_key or settings.openrouter_api_key or settings.groq_api_key:
             if image_bytes and image_mime:
                 answer, live = ask(req.question, context, image_bytes=image_bytes, image_mime=image_mime)
-                if not live and relevant and doc and (doc.get("text_content") or "").strip():
-                    text_context = "Use only this document context and say if insufficient:\n" + "\n".join(x["content"] for x in relevant)
-                    fallback_answer, fallback_live = ask(req.question, text_context)
-                    if fallback_live:
-                        answer, live = fallback_answer, True
             else:
                 answer, live = ask(req.question, context)
             if not live:

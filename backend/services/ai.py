@@ -10,6 +10,14 @@ logger = logging.getLogger(__name__)
 _GROQ_VISION_CACHE: dict[str, tuple[float, list[str]]] = {}
 _GROQ_VISION_KEYWORDS = ("qwen3.8", "-vl", "vision", "muse-spark", "pixtral", "llava", "multimodal", "scout", "maverick")
 _GROQ_EXCLUDED_KEYWORDS = ("whisper", "tts", "guard", "safeguard", "prompt-guard")
+_TUTOR_TIME_BUDGET = 19.0
+
+
+def _request_timeout(deadline: float, maximum: float) -> float:
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("Tutor request time budget exhausted")
+    return min(maximum, remaining)
 
 
 def smalltalk_response(prompt: str) -> str | None:
@@ -105,7 +113,7 @@ def _discover_groq_vision_models(api_key: str) -> list[str]:
         resp = requests.get(
             "https://api.groq.com/openai/v1/models",
             headers={"Authorization": f"Bearer {api_key}"},
-            timeout=10,
+            timeout=3,
         )
         resp.raise_for_status()
         models = []
@@ -129,6 +137,7 @@ def ask(
     image_bytes: bytes | None = None,
     image_mime: str | None = None,
 ) -> tuple[str, bool]:
+    deadline = time.monotonic() + _TUTOR_TIME_BUDGET
     user_text = (context + "\n\n" if context else "") + prompt
     prepared_bytes, prepared_mime = (
         _prepare_image_for_ai(image_bytes, image_mime)
@@ -145,7 +154,10 @@ def ask(
             from google.genai import types
             client = genai.Client(
                 api_key=settings.gemini_api_key,
-                http_options=types.HttpOptions(timeout=12000),
+                http_options=types.HttpOptions(
+                    timeout=int(_request_timeout(deadline, 5) * 1000),
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
             )
             contents = (
                 [types.Part.from_bytes(data=prepared_bytes, mime_type=prepared_mime), user_text]
@@ -153,7 +165,9 @@ def ask(
                 else user_text
             )
             response = client.models.generate_content(model=settings.gemini_model, contents=contents)
-            return response.text or "I could not generate a response.", True
+            if not response.text or not response.text.strip():
+                raise ValueError("Gemini returned an empty answer")
+            return response.text, True
         except Exception as exc:
             logger.exception("Gemini request failed; checking backup providers")
             status = getattr(exc, "code", None)
@@ -196,15 +210,17 @@ def ask(
                         json={"model": model_name, "messages": [
                             {"role": "system", "content": "You are Smart Study, a clear and encouraging study tutor. If document context or an image is supplied, ground your answer in it and say if it does not contain the answer. When asked for code, provide a complete correct solution and explain it briefly."},
                             {"role": "user", "content": user_content},
-                        ]}, timeout=12,
+                        ]}, timeout=_request_timeout(deadline, 6),
                     )
                     response.raise_for_status()
                     answer = response.json()["choices"][0]["message"]["content"]
-                    return answer or "I could not generate a response.", True
+                    if not isinstance(answer, str) or not answer.strip():
+                        raise ValueError("Groq returned an empty answer")
+                    return answer, True
                 except Exception as exc:
                     status = getattr(getattr(exc, "response", None), "status_code", None)
                     if has_image and status in (400, 404, 422):
-                        if not discovered_added and idx + 1 >= len(groq_models):
+                        if not discovered_added and idx + 1 >= len(groq_models) and deadline - time.monotonic() > 11:
                             discovered_added = True
                             for candidate in _discover_groq_vision_models(settings.groq_api_key):
                                 if candidate not in groq_models:
@@ -241,13 +257,15 @@ def ask(
                 json={"model": settings.openrouter_model, "messages": [
                     {"role": "system", "content": "You are Smart Study, a clear and encouraging study tutor. If document context or an image is supplied, ground answers only in it and say when it does not contain the answer."},
                     {"role": "user", "content": user_content},
-                ]}, timeout=12,
+                ]}, timeout=_request_timeout(deadline, 8),
             )
             response.raise_for_status()
             answer = response.json()["choices"][0]["message"]["content"]
             if isinstance(answer, list):
                 answer = "\n".join(part.get("text", "") for part in answer if isinstance(part, dict))
-            return answer or "I could not generate a response.", True
+            if not isinstance(answer, str) or not answer.strip():
+                raise ValueError("OpenRouter returned an empty answer")
+            return answer, True
         except Exception as exc:
             status = getattr(getattr(exc, "response", None), "status_code", None)
             if has_image and status in (400, 404, 422):

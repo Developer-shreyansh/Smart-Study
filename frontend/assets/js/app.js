@@ -1,7 +1,12 @@
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const api = async (u, o = {}) => {
   const headers = window.getAuthHeaders ? window.getAuthHeaders(o.headers || {}) : (o.headers || {});
-  const r = await fetch(u, { ...o, headers });
+  let r;
+  try {
+    r = await fetch(u, { ...o, headers });
+  } catch {
+    throw Error('Could not reach Smart Study. Check your connection and try again.');
+  }
   const raw = await r.text();
   let d = null;
   if (raw) {
@@ -12,10 +17,10 @@ const api = async (u, o = {}) => {
     }
   }
   if (!r.ok) {
-    throw Error(d?.detail || (r.status === 502 || r.status === 504 ? 'The AI server took too long to respond. Please try again.' : `Request failed (${r.status}).`));
+    throw Error((typeof d?.detail === 'string' && d.detail) || (r.status === 502 || r.status === 503 || r.status === 504 ? 'The server is busy or took too long to respond. Please try again.' : `Request failed (${r.status}).`));
   }
   if (!d) {
-    throw Error('Empty response from server. Please try again.');
+    throw Error('The server returned an incomplete response. Please try again.');
   }
   return d;
 };

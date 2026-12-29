@@ -19,13 +19,7 @@ document.querySelectorAll(".nav[data-page]").forEach(button => {
   svg.append(use);
   button.replaceChildren(svg, label);
 });
-const focusApi = async (url, options = {}) => {
-  const headers = window.getAuthHeaders ? window.getAuthHeaders(options.headers || {}) : (options.headers || {});
-  const response = await fetch(url, { ...options, headers });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.detail || "Something went wrong.");
-  return data;
-};
+const focusApi = (url, options = {}) => api(url, options);
 const focusDate = value => {
   if (!value) return "";
   const normalized = String(value).includes("T") || String(value).endsWith("Z") ? value : value + "Z";
