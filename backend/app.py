@@ -128,7 +128,7 @@ def service_worker():
 
 @app.get("/api/health")
 def health():
-    provider = "Groq" if settings.groq_api_key else "OpenRouter" if settings.openrouter_api_key else "Gemini" if settings.gemini_api_key else None
+    provider = "Gemini" if settings.gemini_api_key else "OpenRouter" if settings.openrouter_api_key else "Groq" if settings.groq_api_key else None
     return {"status": "healthy", "application": "Smart Study", "ai_configured": bool(provider), "ai_provider": provider}
 
 
@@ -405,7 +405,7 @@ def chat(req: ChatRequest, user_id: str = Depends(get_current_user_id)):
             "INSERT INTO chat_messages(user_id,conversation_id,role,content,sources) VALUES(?,?,?,?,?)",
             (user_id, cid, "assistant", answer, str(sources)),
         )
-    provider = "local" if greeting else "groq" if settings.groq_api_key else "openrouter" if settings.openrouter_api_key else "gemini"
+    provider = "local" if greeting else "gemini" if settings.gemini_api_key else "openrouter" if settings.openrouter_api_key else "groq"
     needs_ocr = bool(is_image and not live and not (doc and (doc.get("text_content") or "").strip()))
     return {"conversation_id": cid, "answer": answer, "sources": sources, "live_ai": live, "mode": provider if live or greeting else "offline", "needs_ocr": needs_ocr}
 

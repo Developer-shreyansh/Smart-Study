@@ -138,6 +138,32 @@ def ask(
     has_image = bool(prepared_bytes and prepared_mime)
     vision_unsupported_msg: str | None = None
 
+    if settings.gemini_api_key:
+        try:
+            from google import genai
+            from google.genai import types
+            client = genai.Client(api_key=settings.gemini_api_key)
+            contents = (
+                [types.Part.from_bytes(data=prepared_bytes, mime_type=prepared_mime), user_text]
+                if has_image
+                else user_text
+            )
+            response = client.models.generate_content(model=settings.gemini_model, contents=contents)
+            return response.text or "I could not generate a response.", True
+        except Exception as exc:
+            logger.exception("Gemini request failed")
+            status = getattr(exc, "code", None)
+            if status == 503:
+                return "Gemini is temporarily overloaded (503). Please try again in a minute. Your key and model were accepted.", False
+            if status == 429:
+                return "Gemini’s free-tier rate limit was reached. Wait for the quota to reset, or use offline document help for now.", False
+            if status in (401, 403):
+                return "Gemini rejected the API key. Check that the key is active and belongs to a project with Gemini API access.", False
+            if status == 404:
+                return f"Gemini could not find model ‘{settings.gemini_model}’. Update GEMINI_MODEL to a model enabled for your account.", False
+            return (f"Gemini could not respond ({type(exc).__name__}). Check the API key, model, quota, and server connection. "
+                    "Offline document help is available below."), False
+
     if settings.groq_api_key:
         try:
             import requests
@@ -236,32 +262,6 @@ def ask(
                 if status in (401, 403):
                     return "OpenRouter rejected the key. Check that it is active in your OpenRouter account.", False
                 return f"OpenRouter could not respond ({type(exc).__name__}). Check your connection and free-model availability.", False
-
-    if settings.gemini_api_key:
-        try:
-            from google import genai
-            from google.genai import types
-            client = genai.Client(api_key=settings.gemini_api_key)
-            contents = (
-                [types.Part.from_bytes(data=prepared_bytes, mime_type=prepared_mime), user_text]
-                if has_image
-                else user_text
-            )
-            response = client.models.generate_content(model=settings.gemini_model, contents=contents)
-            return response.text or "I could not generate a response.", True
-        except Exception as exc:
-            logger.exception("Gemini request failed")
-            status = getattr(exc, "code", None)
-            if status == 503:
-                return "Gemini is temporarily overloaded (503). Please try again in a minute. Your key and model were accepted.", False
-            if status == 429:
-                return "Gemini’s free-tier rate limit was reached. Wait for the quota to reset, or use offline document help for now.", False
-            if status in (401, 403):
-                return "Gemini rejected the API key. Check that the key is active and belongs to a project with Gemini API access.", False
-            if status == 404:
-                return f"Gemini could not find model ‘{settings.gemini_model}’. Update GEMINI_MODEL to a model enabled for your account.", False
-            return (f"Gemini could not respond ({type(exc).__name__}). Check the API key, model, quota, and server connection. "
-                    "Offline document help is available below."), False
 
     if vision_unsupported_msg:
         return vision_unsupported_msg, False
