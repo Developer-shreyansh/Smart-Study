@@ -6,6 +6,9 @@ from pydantic import BaseModel, Field
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+import time
 import fitz
 import re
 import json
@@ -303,6 +306,45 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     document_id: int | None = None
     conversation_id: int | None = None
+
+
+# Keep slow model calls outside the hosting proxy's request window.
+_chat_workers = ThreadPoolExecutor(max_workers=4, thread_name_prefix="tutor")
+_chat_jobs = {}
+_chat_jobs_lock = Lock()
+_CHAT_JOB_TTL = 600
+
+
+@app.post("/api/chat/jobs", status_code=202)
+def start_chat_job(req: ChatRequest, user_id: str = Depends(get_current_user_id)):
+    now = time.monotonic()
+    with _chat_jobs_lock:
+        for job_id, job in list(_chat_jobs.items()):
+            if now - job[0] > _CHAT_JOB_TTL and job[2].done():
+                del _chat_jobs[job_id]
+        if len(_chat_jobs) >= 1000:
+            raise HTTPException(503, "The tutor is busy. Please try again shortly.")
+        job_id = str(uuid4())
+        future = _chat_workers.submit(chat, req, user_id)
+        _chat_jobs[job_id] = (now, user_id, future)
+    return {"job_id": job_id}
+
+
+@app.get("/api/chat/jobs/{job_id}")
+def chat_job_status(job_id: str, user_id: str = Depends(get_current_user_id)):
+    with _chat_jobs_lock:
+        job = _chat_jobs.get(job_id)
+    if not job or job[1] != user_id:
+        raise HTTPException(404, "Tutor request expired or was interrupted. Please send it again.")
+    future = job[2]
+    if not future.done():
+        return {"status": "pending"}
+    try:
+        return {"status": "complete", "result": future.result()}
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(503, "The tutor could not finish this request. Please try again.")
 
 
 @app.post("/api/chat")

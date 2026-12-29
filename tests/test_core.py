@@ -117,6 +117,17 @@ class SmartStudyCoreTests(unittest.TestCase):
         self.assertEqual(answer, "A complete answer.")
         self.assertIn("openrouter.ai", post.call_args_list[1].args[0])
 
+    def test_tutor_job_returns_result_to_its_owner(self):
+        from backend.app import start_chat_job, chat_job_status
+        from concurrent.futures import Future
+        future = Future()
+        with patch("backend.app._chat_workers.submit", return_value=future):
+            job = start_chat_job(ChatRequest(question="Explain gravity"), user_id="local")
+        self.assertEqual(chat_job_status(job["job_id"], user_id="local")["status"], "pending")
+        future.set_result({"answer": "Gravity attracts masses.", "sources": []})
+        result = chat_job_status(job["job_id"], user_id="local")
+        self.assertEqual(result["result"]["answer"], "Gravity attracts masses.")
+
     def test_openrouter_key_uses_live_provider_path(self):
         fake_settings = self._fake_settings(openrouter_api_key="test-key")
         with patch("backend.app.settings", fake_settings), patch("backend.app.ask", return_value=("Hello from the tutor.", True)):

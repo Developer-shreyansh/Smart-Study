@@ -131,17 +131,32 @@ async function context() {
   $('#context-doc').innerHTML = '<option value="">General knowledge</option>' + d.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join('');
 }
 
+async function requestTutor(payload) {
+  const job = await api('/api/chat/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const deadline = Date.now() + 180000;
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    const status = await api('/api/chat/jobs/' + encodeURIComponent(job.job_id));
+    if (status.status === 'complete') return status.result;
+  }
+  throw Error('The tutor is taking too long. Please try again.');
+}
+
+let tutorBusy = false;
 $('#chat-form').onsubmit = async e => {
   e.preventDefault();
   const i = $('#question'), q = i.value.trim(), c = $('#chat');
-  if (!q) return;
+  if (!q || tutorBusy) return;
+  tutorBusy = true;
   c.insertAdjacentHTML('beforeend', `<div class="message user">${esc(q)}</div><div id="thinking" class="message assistant">Thinking…</div>`);
   i.value = '';
   try {
-    const d = await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, document_id: $('#context-doc').value || null }) });
+    const d = await requestTutor({ question: q, document_id: $('#context-doc').value || null });
     $('#thinking').outerHTML = `<div class="message assistant">${esc(d.answer)}${d.sources.length ? '\n\nSources: ' + d.sources.map(s => esc(s.document) + ' p. ' + s.page).join(', ') : ''}</div>`;
   } catch (x) {
     $('#thinking').textContent = x.message;
+  } finally {
+    tutorBusy = false;
   }
   c.scrollTop = c.scrollHeight;
 };
