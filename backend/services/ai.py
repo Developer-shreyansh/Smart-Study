@@ -1,4 +1,4 @@
-"""AI provider integration (Groq, OpenRouter, Gemini) with local fallback."""
+"""AI provider integration (Gemini -> Groq -> OpenRouter automatic fallback) with local fallback."""
 from io import BytesIO
 import base64
 import logging
@@ -136,8 +136,9 @@ def ask(
         else (None, None)
     )
     has_image = bool(prepared_bytes and prepared_mime)
-    vision_unsupported_msg: str | None = None
+    last_error: str | None = None
 
+    # 1. Primary provider: Google Gemini
     if settings.gemini_api_key:
         try:
             from google import genai
@@ -151,19 +152,23 @@ def ask(
             response = client.models.generate_content(model=settings.gemini_model, contents=contents)
             return response.text or "I could not generate a response.", True
         except Exception as exc:
-            logger.exception("Gemini request failed")
+            logger.exception("Gemini request failed; checking backup providers")
             status = getattr(exc, "code", None)
             if status == 503:
-                return "Gemini is temporarily overloaded (503). Please try again in a minute. Your key and model were accepted.", False
-            if status == 429:
-                return "Gemini’s free-tier rate limit was reached. Wait for the quota to reset, or use offline document help for now.", False
-            if status in (401, 403):
-                return "Gemini rejected the API key. Check that the key is active and belongs to a project with Gemini API access.", False
-            if status == 404:
-                return f"Gemini could not find model ‘{settings.gemini_model}’. Update GEMINI_MODEL to a model enabled for your account.", False
-            return (f"Gemini could not respond ({type(exc).__name__}). Check the API key, model, quota, and server connection. "
-                    "Offline document help is available below."), False
+                last_error = "Gemini is temporarily overloaded (503). Please try again in a minute. Your key and model were accepted."
+            elif status == 429:
+                last_error = "Gemini’s free-tier rate limit was reached. Wait for the quota to reset, or use offline document help for now."
+            elif status in (401, 403):
+                last_error = "Gemini rejected the API key. Check that the key is active and belongs to a project with Gemini API access."
+            elif status == 404:
+                last_error = f"Gemini could not find model ‘{settings.gemini_model}’. Update GEMINI_MODEL to a model enabled for your account."
+            else:
+                last_error = (
+                    f"Gemini could not respond ({type(exc).__name__}). Check the API key, model, quota, and server connection. "
+                    "Offline document help is available below."
+                )
 
+    # 2. Backup provider: Groq
     if settings.groq_api_key:
         try:
             import requests
@@ -210,23 +215,19 @@ def ask(
             status = getattr(getattr(exc, "response", None), "status_code", None)
             if has_image and status in (400, 404, 422):
                 logger.warning("Groq model rejected multimodal image input (status %s)", status)
-                if settings.openrouter_api_key or settings.gemini_api_key:
-                    vision_unsupported_msg = "Groq model does not support image input; falling back."
-                else:
-                    vision_unsupported_msg = (
-                        "The configured Groq model does not support image analysis. "
-                        "Use a vision-capable model or configure Gemini."
-                    )
+                last_error = last_error or "The configured Groq model does not support image analysis. Use a vision-capable model or configure Gemini."
             else:
-                logger.exception("Groq request failed")
+                logger.exception("Groq request failed; checking backup providers")
                 if status == 429:
-                    return "Groq’s rate limit or quota was reached. Please wait and try again.", False
-                if status in (401, 403):
-                    return "Groq rejected the API key. Check that it is active in your Groq account.", False
-                if status == 503:
-                    return "Groq is temporarily unavailable. Please try again shortly.", False
-                return f"Groq could not respond ({type(exc).__name__}). Check the key, model, and connection.", False
+                    last_error = last_error or "Groq’s rate limit or quota was reached. Please wait and try again."
+                elif status in (401, 403):
+                    last_error = last_error or "Groq rejected the API key. Check that it is active in your Groq account."
+                elif status == 503:
+                    last_error = last_error or "Groq is temporarily unavailable. Please try again shortly."
+                else:
+                    last_error = last_error or f"Groq could not respond ({type(exc).__name__}). Check the key, model, and connection."
 
+    # 3. Backup provider: OpenRouter
     if settings.openrouter_api_key:
         try:
             import requests
@@ -248,23 +249,18 @@ def ask(
             status = getattr(getattr(exc, "response", None), "status_code", None)
             if has_image and status in (400, 404, 422):
                 logger.warning("OpenRouter model %s rejected multimodal image input (status %s)", settings.openrouter_model, status)
-                if settings.gemini_api_key:
-                    vision_unsupported_msg = "OpenRouter model does not support image input; falling back."
-                else:
-                    vision_unsupported_msg = (
-                        "The configured OpenRouter model does not support image analysis. "
-                        "Use a vision-capable model or configure Gemini."
-                    )
+                last_error = last_error or "The configured OpenRouter model does not support image analysis. Use a vision-capable model or configure Gemini."
             else:
                 logger.exception("OpenRouter request failed")
                 if status == 429:
-                    return "OpenRouter’s free request limit or provider capacity was reached. Please try again later.", False
-                if status in (401, 403):
-                    return "OpenRouter rejected the key. Check that it is active in your OpenRouter account.", False
-                return f"OpenRouter could not respond ({type(exc).__name__}). Check your connection and free-model availability.", False
+                    last_error = last_error or "OpenRouter’s free request limit or provider capacity was reached. Please try again later."
+                elif status in (401, 403):
+                    last_error = last_error or "OpenRouter rejected the key. Check that it is active in your OpenRouter account."
+                else:
+                    last_error = last_error or f"OpenRouter could not respond ({type(exc).__name__}). Check your connection and free-model availability."
 
-    if vision_unsupported_msg:
-        return vision_unsupported_msg, False
+    if last_error:
+        return last_error, False
     return local_tutor(prompt, []) if not context else (context, False)
 
 
