@@ -28,7 +28,7 @@ function toast(s) {
 function page(id) {
   $$('.page').forEach(x => x.classList.toggle('active', x.id === id));
   $$('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === id));
-  $('#title').textContent = ({ dashboard: 'Good to see you', library: 'My Library', tutor: 'AI Tutor', quiz: 'Quiz Center', flashcards: 'Flashcards', planner: 'Study Planner', settings: 'Settings' })[id];
+  $('#title').textContent = ({ dashboard: 'Good to see you', library: 'My Library', tutor: 'AI Tutor', quiz: 'Quiz Center', timer: 'Focus Timer', flashcards: 'Flashcards', planner: 'Study Planner', settings: 'Settings' })[id];
   if (id === 'library') docs();
   if (id === 'planner') tasks();
 }

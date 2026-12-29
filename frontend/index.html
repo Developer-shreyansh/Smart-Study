@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/auth.css?v=3">
   <link rel="stylesheet" href="/assets/css/chat-contrast.css?v=2">
+  <link rel="stylesheet" href="/assets/css/timer.css?v=1">
 </head>
 <body>
   <div id="auth-screen" class="auth-screen">
@@ -107,6 +108,7 @@
         <button class="nav" data-page="library">▣ <span>My Library</span></button>
         <button class="nav" data-page="tutor">✦ <span>AI Tutor</span></button>
         <button class="nav" data-page="quiz">✓ <span>Quiz Center</span></button>
+        <button class="nav" data-page="timer">◷ <span>Focus Timer</span></button>
         <button class="nav" data-page="flashcards">▤ <span>Flashcards</span></button>
         <button class="nav" data-page="planner">□ <span>Study Planner</span></button>
       </nav>
@@ -183,6 +185,93 @@
         <p class="kicker">QUIZ CENTER</p><h2>Test your understanding.</h2>
         <article class="feature"><span>✓</span><div><h3>AI quiz generation</h3><p>Choose a document in AI Tutor to generate a tailored practice quiz. Your completed quizzes will appear here.</p><button class="primary jump" data-target="tutor">Open AI Tutor</button></div></article>
       </section>
+      <section id="timer" class="page">
+        <div class="section-head">
+          <div>
+            <p class="kicker">DEEP WORK · POMODORO</p>
+            <h2>Focus with intention.</h2>
+            <p class="muted">Stay in flow with calm study intervals and automatic break reminders.</p>
+          </div>
+          <label class="timer-sound-toggle">
+            <input type="checkbox" id="timer-sound" checked>
+            <span>Chime on finish</span>
+          </label>
+        </div>
+
+        <div class="timer-layout">
+          <article class="timer-card">
+            <div class="timer-modes" role="tablist" aria-label="Timer mode">
+              <button class="timer-mode active" data-mode="focus" type="button">Focus · 25m</button>
+              <button class="timer-mode" data-mode="short" type="button">Short Break · 5m</button>
+              <button class="timer-mode" data-mode="long" type="button">Long Break · 15m</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg class="timer-svg" viewBox="0 0 260 260" aria-hidden="true">
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1d744d"/>
+                    <stop offset="100%" stop-color="#c7ef6f"/>
+                  </linearGradient>
+                </defs>
+                <circle class="timer-track" cx="130" cy="130" r="112"/>
+                <circle class="timer-progress" id="timer-progress" cx="130" cy="130" r="112"/>
+              </svg>
+              <div class="timer-center">
+                <span id="timer-mode-label" class="timer-mode-label">FOCUS SESSION</span>
+                <div id="timer-display" class="timer-display">25:00</div>
+                <div id="timer-cycle" class="timer-cycle" aria-label="Pomodoro cycle progress">
+                  <i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button id="timer-reset" class="timer-btn timer-btn-ghost" type="button" title="Reset timer">↺ Reset</button>
+              <button id="timer-start" class="primary timer-btn-main" type="button">Start Focus</button>
+              <button id="timer-skip" class="timer-btn timer-btn-ghost" type="button" title="Skip to next phase">Skip →</button>
+            </div>
+
+            <div class="timer-custom">
+              <label for="timer-goal">Current intention</label>
+              <input id="timer-goal" type="text" maxlength="100" placeholder="e.g. Finish Chapter 4 notes">
+            </div>
+          </article>
+
+          <div class="timer-side">
+            <div class="timer-stats-grid">
+              <article class="timer-stat-card">
+                <span>Sessions today</span>
+                <b id="timer-sessions-today">0</b>
+              </article>
+              <article class="timer-stat-card">
+                <span>Minutes focused</span>
+                <b id="timer-minutes-today">0</b>
+              </article>
+              <article class="timer-stat-card timer-streak-card">
+                <span>Study streak</span>
+                <b id="timer-streak">0 days</b>
+              </article>
+            </div>
+
+            <article class="timer-custom-box">
+              <h3>Custom interval</h3>
+              <p class="muted">Adjust the focus session length to match your energy.</p>
+              <div class="timer-presets">
+                <button class="timer-preset" data-mins="15" type="button">15m</button>
+                <button class="timer-preset active" data-mins="25" type="button">25m</button>
+                <button class="timer-preset" data-mins="45" type="button">45m</button>
+                <button class="timer-preset" data-mins="60" type="button">60m</button>
+              </div>
+            </article>
+
+            <article class="timer-tip-card">
+              <p class="kicker">RHYTHM TIP</p>
+              <p class="timer-tip-text">Complete <strong>4 focus sessions</strong> to earn a 15-minute long break. Short, protected blocks beat marathon cramming every time.</p>
+            </article>
+          </div>
+        </div>
+      </section>
       <section id="flashcards" class="page">
         <p class="kicker">FLASHCARDS</p><h2>Make recall feel effortless.</h2>
         <article class="feature"><span>▤</span><div><h3>Your decks will live here</h3><p>Flashcard generation is not available yet.</p></div></article>
@@ -207,5 +296,6 @@
   <script src="/assets/js/auth.js?v=3"></script>
   <script src="/assets/js/app.js?v=3"></script>
   <script src="/assets/js/focus.js?v=7"></script>
+  <script src="/assets/js/timer.js?v=1"></script>
 </body>
 </html>
