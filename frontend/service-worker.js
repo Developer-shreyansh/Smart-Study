@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-study-shell-v13";
+const CACHE_NAME = "smart-study-shell-v14";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
